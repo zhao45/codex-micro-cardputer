@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           . /opt/esp/idf/export.sh
-          python tools/package_web_firmware.py
+          python tools/package_web_firmware.py --commit "$GITHUB_SHA"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -43,7 +43,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: codex-micro-cardputer-firmware
-          path: docs/firmware/codex-micro-cardputer-full.bin
+          path: docs/firmware/codex-micro-cardputer-*.bin
           if-no-files-found: error
 
       - name: Upload GitHub Pages artifact

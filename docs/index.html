@@ -23,6 +23,32 @@
       type="module"
       src="https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module"
     ></script>
+    <script type="module">
+      const button = document.querySelector("esp-web-install-button");
+      const version = document.querySelector("#firmware-version");
+      button.setAttribute("aria-busy", "true");
+      button.querySelector('[slot="activate"]').disabled = true;
+      try {
+        const response = await fetch(`./latest.json?refresh=${Date.now()}`, {
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("latest firmware pointer unavailable");
+        const release = await response.json();
+        if (!/^[0-9a-f]{7,64}$/.test(release.commit) ||
+            release.manifest !== `manifest-${release.commit}.json` ||
+            !/^[0-9a-f]{64}$/.test(release.sha256)) {
+          throw new Error("invalid latest firmware pointer");
+        }
+        button.setAttribute("manifest", `./${release.manifest}`);
+        version.textContent = `部署版本 ${release.commit.slice(0, 12)} · SHA-256 ${release.sha256.slice(0, 12)}`;
+        button.querySelector('[slot="activate"]').disabled = false;
+      } catch {
+        version.textContent = "無法取得最近部署版本，請重新整理頁面。";
+        button.querySelector('[slot="activate"]').textContent = "韌體版本暫時無法載入";
+      } finally {
+        button.removeAttribute("aria-busy");
+      }
+    </script>
   </head>
   <body>
     <div class="page-shell">
@@ -83,14 +109,14 @@
           <div class="installer-card">
             <div class="installer-heading">
               <div>
-                <p class="installer-label">WEB INSTALLER · VERSION 1.0.0</p>
+                <p class="installer-label" id="firmware-version">正在確認最近部署版本…</p>
                 <h2>準備好 Cardputer，現在直接安裝。</h2>
               </div>
               <span class="ready-pill"><i aria-hidden="true"></i>韌體已就緒</span>
             </div>
 
             <div class="installer-action">
-              <esp-web-install-button manifest="./manifest.json">
+              <esp-web-install-button>
                 <button class="install-button" slot="activate" type="button">
                   連接 Cardputer 並安裝
                 </button>

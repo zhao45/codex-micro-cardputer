@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import json
 import math
+import os
 import queue
 import shutil
 import struct
@@ -16,7 +17,7 @@ import time
 
 VID, PID = 0x303A, 0x8360
 PAGE, USAGE = 0xFF42, 1
-REFRESH = 300
+REFRESH = 120
 MAX_AGE = 420
 # HID report ID, magic, window minutes, remaining %, local MM DD hh mm, TTL, padding.
 REPORT = struct.Struct("<B4sIBBBBBHx")
@@ -70,11 +71,34 @@ def packet(w: Window | None, now: float) -> bytes:
     return REPORT.pack(1, b"CQU1", w.minutes, w.left, month, day, hour, minute, ttl)
 
 
+def find_codex() -> str | None:
+    exe = shutil.which("codex")
+    if exe:
+        return exe
+    if sys.platform != "win32":
+        return None
+    # The Microsoft Store/WinGet desktop package installs the CLI inside its
+    # protected package directory and may not create a codex.exe PATH alias.
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "(Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1 -ExpandProperty InstallLocation)"],
+            check=True, capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    install = result.stdout.strip()
+    if not install:
+        return None
+    candidate = os.path.join(install, "app", "resources", "codex.exe")
+    return candidate if os.path.isfile(candidate) else None
+
+
 def read_limits(command=None, timeout=25) -> dict:
     if command is None:
-        exe = shutil.which("codex")
+        exe = find_codex()
         if not exe:
-            raise RuntimeError("Codex CLI missing. Install Codex CLI and run codex login.")
+            raise RuntimeError("Codex CLI missing. Install OpenAI Codex and run codex login.")
         command = [exe, "app-server", "--listen", "stdio://"]
     # Read only the current CLI account. Never read auth.json or forward credentials.
     proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
