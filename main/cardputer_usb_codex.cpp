@@ -1,4 +1,6 @@
 #include "cardputer_usb_codex.h"
+#include "cardputer_ui.h"
+#include "usb/usage_hid.h"
 
 #include <atomic>
 #include <string.h>
@@ -168,11 +170,13 @@ extern "C" void tud_mount_cb(void)
 
 extern "C" void tud_umount_cb(void)
 {
+    cardputer_ui_clear_usage();
     queue_simple_event(USB_EVENT_UNMOUNTED);
 }
 
 extern "C" void tud_suspend_cb(bool)
 {
+    cardputer_ui_clear_usage();
     queue_simple_event(USB_EVENT_UNMOUNTED);
 }
 
@@ -181,11 +185,11 @@ extern "C" void tud_resume_cb(void)
     queue_simple_event(USB_EVENT_MOUNTED);
 }
 
-extern "C" uint16_t tud_hid_get_report_cb(uint8_t, uint8_t report_id,
+extern "C" uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id,
                                             hid_report_type_t report_type,
                                             uint8_t *buffer, uint16_t requested_length)
 {
-    if (s_profile == nullptr || report_id != s_profile->report_id ||
+    if (instance != 0 || s_profile == nullptr || report_id != s_profile->report_id ||
         report_type != HID_REPORT_TYPE_INPUT ||
         requested_length < s_profile->report_size) {
         return 0;
@@ -194,10 +198,16 @@ extern "C" uint16_t tud_hid_get_report_cb(uint8_t, uint8_t report_id,
     return static_cast<uint16_t>(s_profile->report_size);
 }
 
-extern "C" void tud_hid_set_report_cb(uint8_t, uint8_t report_id,
+extern "C" void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id,
                                         hid_report_type_t report_type,
                                         const uint8_t *buffer, uint16_t length)
 {
+    if (instance == USAGE_HID_INSTANCE) {
+        if (report_type == HID_REPORT_TYPE_FEATURE && report_id == USAGE_REPORT_ID) {
+            cardputer_ui_usage_report(buffer, length);
+        }
+        return;
+    }
     if (s_event_queue == nullptr || buffer == nullptr ||
         report_type != HID_REPORT_TYPE_OUTPUT) {
         return;

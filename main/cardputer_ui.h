@@ -40,6 +40,8 @@ extern "C" {
 #endif
 
 esp_err_t cardputer_ui_start(void);
+void cardputer_ui_clear_usage(void);
+void cardputer_ui_usage_report(const uint8_t *data, uint16_t length);
 void cardputer_ui_update(const cardputer_ui_state_t *state);
 
 #ifdef __cplusplus

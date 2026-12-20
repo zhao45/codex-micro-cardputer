@@ -1,4 +1,7 @@
 #include "cardputer_ui.h"
+#include "cardputer_usage.h"
+#include "usage_labels.h"
+#include "esp_timer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +31,28 @@ static uint16_t *s_framebuffer;
 static SemaphoreHandle_t s_mutex;
 static cardputer_ui_state_t s_state;
 static bool s_dirty;
+// Separate from s_state so ordinary Agent/battery snapshots cannot erase usage.
+static usage_display_t s_usage;
+
+static void set_usage(const usage_display_t &value)
+{
+    if (!s_mutex) return;
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    s_usage = value;
+    if (s_state.page == CARDPUTER_UI_STATUS) s_dirty = true;
+    xSemaphoreGive(s_mutex);
+}
+
+extern "C" void cardputer_ui_clear_usage(void)
+{
+    set_usage(usage_display_t{});
+}
+
+extern "C" void cardputer_ui_usage_report(const uint8_t *data, uint16_t length)
+{
+    usage_display_t next;
+    if (decode_usage(data, length, esp_timer_get_time(), next)) set_usage(next);
+}
 
 static uint16_t wire_color(uint16_t value)
 {
@@ -106,7 +131,21 @@ static uint16_t agent_color(const cardputer_ui_agent_t &agent)
     return (uint16_t)(((r & 0xf8) << 8) | ((g & 0xfc) << 3) | (bl >> 3));
 }
 
-static void render_status(const cardputer_ui_state_t &state)
+static void usage_column(int center, int start, int count, const char *value, uint16_t color)
+{
+    static constexpr uint16_t shades[] = {BLACK, 0x4209, 0x8432, 0xCE9B};
+    for (int i = 0; i < count; ++i) {
+        for (int y = 0; y < 16; ++y) {
+            uint32_t row = USAGE_LABELS[start + i][y];
+            for (int x = 0; x < 14; ++x, row >>= 2) {
+                if (row & 3) pixel(center - count * 7 + i * 14 + x, 102 + y, shades[row & 3]);
+            }
+        }
+    }
+    text(center - 3 * static_cast<int>(strlen(value)), 122, value, color);
+}
+
+static void render_status(const cardputer_ui_state_t &state, const usage_display_t &usage)
 {
     text(6, 5, "CODEX MICRO", WHITE, 2);
     text(165, 10, "CARDPUTER", CYAN);
@@ -137,7 +176,12 @@ static void render_status(const cardputer_ui_state_t &state)
         snprintf(label, sizeof(label), "AGENT %u %s", index + 1, status);
         text(x + 13, y, label, index == state.selected_agent ? CYAN : GRAY);
     }
-    text(6, 118, "SPACE KEY MAP", GRAY);
+    fill_rect(6, 99, LCD_WIDTH - 12, 1, DARK);
+    text(6, 109, "SPACE", CYAN);
+    text(6, 122, "KEY MAP", GRAY);
+    usage_column(82, 0, 2, usage.period, WHITE);
+    usage_column(137, 2, 4, usage.remaining, usage.expires_us ? GREEN : GRAY);
+    usage_column(202, 6, 4, usage.reset, WHITE);
 }
 
 static void render_key_map(void)
@@ -163,15 +207,21 @@ static void display_task(void *)
 {
     while (true) {
         cardputer_ui_state_t state;
+        usage_display_t usage;
         bool redraw;
         xSemaphoreTake(s_mutex, portMAX_DELAY);
+        if (s_usage.expires_us && esp_timer_get_time() >= s_usage.expires_us) {
+            s_usage = usage_display_t{};
+            if (s_state.page == CARDPUTER_UI_STATUS) s_dirty = true;
+        }
+        usage = s_usage;
         state = s_state;
         redraw = s_dirty;
         s_dirty = false;
         xSemaphoreGive(s_mutex);
         if (redraw) {
             fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, BLACK);
-            state.page == CARDPUTER_UI_STATUS ? render_status(state) : render_key_map();
+            state.page == CARDPUTER_UI_STATUS ? render_status(state, usage) : render_key_map();
             esp_lcd_panel_draw_bitmap(s_panel, 0, 0, LCD_WIDTH, LCD_HEIGHT, s_framebuffer);
         }
         vTaskDelay(pdMS_TO_TICKS(50));
