@@ -198,9 +198,10 @@ static void render_key_map(void)
     text(126, 27, "F FAST", CYAN);
     text(126, 40, "TAB FORK", CYAN);
     text(126, 53, "1-6 AGENTS", CYAN);
-    text(126, 66, "UP/DN AGENT", CYAN);
-    text(126, 79, "LEFT REASON-", CYAN);
-    text(126, 92, "RIGHT REASON+", CYAN);
+    text(126, 66, "UP PLAN MODE", CYAN);
+    text(126, 79, "DN SIDEBAR", CYAN);
+    text(126, 92, "LEFT BACK", CYAN);
+    text(126, 105, "RIGHT FWD", CYAN);
 }
 
 static void display_task(void *)

@@ -141,18 +141,6 @@ static void click_agent(uint8_t agent)
     publish_ui();
 }
 
-static void cycle_agent(int direction)
-{
-    xSemaphoreTake(s_state_mutex, portMAX_DELAY);
-    const uint8_t selected = s_ui.selected_agent;
-    xSemaphoreGive(s_state_mutex);
-
-    const uint8_t next = direction < 0
-        ? static_cast<uint8_t>((selected + CODEX_AGENT_COUNT - 1) % CODEX_AGENT_COUNT)
-        : static_cast<uint8_t>((selected + 1) % CODEX_AGENT_COUNT);
-    click_agent(next);
-}
-
 static void codex_event(const codex_event_t *event, void *context)
 {
     const codex_transport_kind_t kind =
@@ -237,13 +225,13 @@ static void controls_task(void *)
             if (pressed(down, CARDPUTER_KEY_N)) click_action(CODEX_ACTION_DECLINE);
             if (pressed(down, CARDPUTER_KEY_F)) click_action(CODEX_ACTION_FAST);
             if (pressed(down, CARDPUTER_KEY_TAB)) click_action(CODEX_ACTION_FORK);
-            if (pressed(down, CARDPUTER_KEY_C)) click_joystick(JOYSTICK_DOWN);
+            if (pressed(down, CARDPUTER_KEY_C)) click_action(CODEX_ACTION_FORK);
             if (pressed(down, CARDPUTER_KEY_P)) click_joystick(JOYSTICK_UP);
             if (pressed(down, CARDPUTER_KEY_R)) click_raw_key("ACT11");
             if (pressed(down, CARDPUTER_KEY_LEFT)) click_joystick(JOYSTICK_LEFT);
             if (pressed(down, CARDPUTER_KEY_RIGHT)) click_joystick(JOYSTICK_RIGHT);
-            if (pressed(down, CARDPUTER_KEY_UP)) cycle_agent(-1);
-            if (pressed(down, CARDPUTER_KEY_DOWN)) cycle_agent(1);
+            if (pressed(down, CARDPUTER_KEY_UP)) click_joystick(JOYSTICK_UP);
+            if (pressed(down, CARDPUTER_KEY_DOWN)) click_joystick(JOYSTICK_DOWN);
 
             if (pressed(down, CARDPUTER_KEY_M)) {
                 codex_control_t *control = active_control();
@@ -323,8 +311,8 @@ extern "C" void app_main(void)
     ESP_LOGI(TAG, "Codex Micro (Cardputer ADV) ready");
     ESP_LOGI(TAG, "Target host: %s (USB preferred, BLE fallback)", TARGET_HOST);
     ESP_LOGI(TAG, "Enter Send | M Mic hold | Y Approve | N Decline | F Fast | Tab Fork");
-    ESP_LOGI(TAG, "C New | P Plan | R Review | Left/Right Reasoning");
-    ESP_LOGI(TAG, "1-6 Agents | Up/Down previous/next Agent | Space local page toggle");
+    ESP_LOGI(TAG, "C New Chat | P/Up Plan | Down Sidebar | Left/Right History");
+    ESP_LOGI(TAG, "R Review (custom ACT11) | 1-6 Agents | Space local page toggle");
     ESP_LOGI(TAG, "Starting Windows 11 composite USB microphone + Codex HID");
     ESP_ERROR_CHECK(cardputer_usb_mic_start());
     ESP_LOGI(TAG, "CODEX_MICRO_CARDPUTER_READY USB_COMPOSITE_READY BLE_FALLBACK_READY");

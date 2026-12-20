@@ -194,39 +194,31 @@ both transports at the same time.
 | `4` | Agent 4 | Selects Agent/task slot 4 directly | No |
 | `5` | Agent 5 | Selects Agent/task slot 5 directly | No |
 | `6` | Agent 6 | Selects Agent/task slot 6 directly | No |
-| `Up` | Previous Agent | Selects the previous Agent; wraps from Agent 1 to Agent 6 | No |
-| `Down` | Next Agent | Selects the next Agent; wraps from Agent 6 to Agent 1 | No |
-| `C` | New Thread / New Chat | Creates a new Codex task directly | Yes |
-| `P` | Plan Mode | Toggles Plan Mode so Codex plans before making changes | Yes |
-| `R` | Review Changes | Opens the current code changes/diff review | Yes |
-| `Left` | Reasoning - | Decreases the current model reasoning effort by one level | Yes |
-| `Right` | Reasoning + | Increases the current model reasoning effort by one level | Yes |
+| `Up` | Analog Up | Toggles Plan mode | No |
+| `Down` | Analog Down | Shows or hides the sidebar | No |
+| `C` | Continue in a new chat | Continues the current chat in a new chat (ACT09) | No |
+| `P` | Analog Up | Toggles Plan mode | No |
+| `R` | Review Changes | Reviews the current code changes/diff (ACT11, custom setup required) | Yes |
+| `Left` | Analog Left | Goes back in app history | No |
+| `Right` | Analog Right | Goes forward in app history | No |
 | `Space` | LCD page | Toggles between the status and key-map LCD pages; not sent to the computer | No |
 
 Keys not listed above (for example `A`, `B`, `D`, `E`, and `G`) currently have
 no Codex action. They do not type regular keyboard text or affect the computer.
 
-### One-time setup for the new keys
+### Set up the R key
 
-The Codex desktop app lets you customize Codex Micro command keys and analog
-directions. Open **Settings -> Codex Micro** and configure:
+Codex Micro's default directions are: Up toggles Plan mode, Down shows or hides
+the sidebar, and Left/Right move back or forward in app history. Cardputer's
+arrow keys send those directions directly and need no custom mapping.
 
-| Codex Micro control | Action | Cardputer key |
-|---|---|---|
-| Analog Up | Toggle Plan Mode | P |
-| Analog Down | New Thread / New Chat | C |
-| Analog Left | Decrease Reasoning Effort | Left |
-| Analog Right | Increase Reasoning Effort | Right |
-| Second microphone key (ACT11) | Review Changes | R |
+`R` sends the second microphone key, `ACT11`. Open **Settings -> Codex Micro**,
+enable **Use separate microphone keys**, then assign the second microphone key
+to **Review Changes**. Keep the first microphone key assigned to Microphone for
+Cardputer `M`. Without this setting, `R` will not trigger Review Changes. `C`
+uses the default ACT09 action, which continues the current chat in a new chat.
 
-The five keys marked **Yes** under Custom setup require the mappings below.
-Enable **Use separate microphone keys** before configuring ACT11. Keep the
-first microphone key assigned to Microphone for Cardputer `M`, and assign the
-second one to Review Changes. Up/Down and number keys select Agents directly
-in firmware and need no Codex setting.
-
-Analog Up defaults to Plan Mode, but verify all five mappings in case the host
-has older custom settings. See the official
+See the official
 [Codex Micro documentation](https://learn.chatgpt.com/docs/features/codex-micro).
 
 ### Functional checks
@@ -235,9 +227,8 @@ After setup, verify:
 
 1. With USB connected and Bluetooth disabled, Enter, Y, N, C, P, and R still
    control Codex.
-2. Up/Down moves the LCD selection sequentially through Agents 1-6 without
-   random jumps.
-3. Left/Right decreases/increases the Codex reasoning effort.
+2. Up toggles Plan mode; Down shows or hides the sidebar.
+3. Left/Right moves back or forward in app history.
 4. `Cardputer ADV Microphone` appears under **Settings -> System -> Sound ->
    Input**.
 5. With USB disconnected, Codex controls still work through a paired BLE

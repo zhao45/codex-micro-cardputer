@@ -186,38 +186,29 @@ USB 與 BLE 同時存在時會優先使用 USB；若 Codex 沒有接受 USB HID�
 | `4` | Agent 4 | 直接切換到第 4 個 Agent／工作槽位 | 否 |
 | `5` | Agent 5 | 直接切換到第 5 個 Agent／工作槽位 | 否 |
 | `6` | Agent 6 | 直接切換到第 6 個 Agent／工作槽位 | 否 |
-| `↑` | Previous Agent | 切換到上一個 Agent；Agent 1 再往上會回到 Agent 6 | 否 |
-| `↓` | Next Agent | 切換到下一個 Agent；Agent 6 再往下會回到 Agent 1 | 否 |
-| `C` | New Thread／New Chat | 直接建立新的 Codex 工作 | 是 |
-| `P` | Plan Mode | 開啟或關閉 Plan Mode，先規劃再執行修改 | 是 |
-| `R` | Review Changes | 開啟目前程式碼修改／diff 的審查畫面 | 是 |
-| `←` | Reasoning − | 將目前模型的 reasoning 強度降低一級 | 是 |
-| `→` | Reasoning ＋ | 將目前模型的 reasoning 強度提高一級 | 是 |
+| `↑` | Analog Up | 開啟或關閉 Plan Mode | 否 |
+| `↓` | Analog Down | 顯示或隱藏側邊欄 | 否 |
+| `C` | Continue in a new chat | 在新對話中繼續目前對話（ACT09） | 否 |
+| `P` | Analog Up | 開啟或關閉 Plan Mode | 否 |
+| `R` | Review Changes | 審查目前程式碼修改／diff（ACT11，需自訂） | 是 |
+| `←` | Analog Left | 回到 App 歷史上一頁 | 否 |
+| `→` | Analog Right | 前往 App 歷史下一頁 | 否 |
 | `Space` | LCD page | 在狀態主頁和按鍵說明頁之間切換；不會傳送到電腦 | 否 |
 
 表格以外的按鍵（例如字母 `A`、`B`、`D`、`E`、`G` 等）目前沒有配置
 Codex 動作，按下時不會送出一般鍵盤文字，也不會影響電腦。
 
-### 首次設定新增按鍵
+### 設定 R 鍵
 
-Codex 桌面版允許自訂 Codex Micro 的 Command Keys 與 Analog Stick 方向。
-開啟 **Settings → Codex Micro**，依照下表設定一次：
+Codex Micro 的預設方向是：上方切換 Plan Mode、下方切換側邊欄、左／右切換
+App 歷史。Cardputer 的方向鍵直接送出這四個方向，不需要自訂方向映射。
 
-| Codex Micro 設定位置 | 指定動作 | Cardputer 對應鍵 |
-|---|---|---|
-| Analog Up | Toggle Plan Mode | P |
-| Analog Down | New Thread／New Chat | C |
-| Analog Left | Decrease Reasoning Effort | ← |
-| Analog Right | Increase Reasoning Effort | → |
-| 第二個麥克風鍵（ACT11） | Review Changes | R |
+`R` 會送出第二個麥克風鍵 `ACT11`。開啟 **Settings → Codex Micro**，啟用
+**Use separate microphone keys**，再把第二個麥克風鍵設為 **Review Changes**；
+第一個麥克風鍵保留 Microphone，供 `M` 使用。若沒有這項設定，`R` 不會執行
+Review Changes。`C` 使用預設 ACT09，會在新對話中繼續目前對話。
 
-上表標示「需要自訂設定」的五個按鍵，必須完成以下對應才會執行預期動作。
-設定 ACT11 前，先在同一頁啟用 **Use separate microphone keys**。第一個麥克風
-鍵仍保留 Microphone 動作，供 Cardputer 的 `M` 使用；第二個設為 Review
-Changes。↑／↓ 與數字鍵由韌體直接選 Agent，不需要在 Codex 設定。
-
-P 對應的 Analog Up 是 Codex Micro 預設 Plan Mode，但仍建議核對其餘四項，
-避免舊的個人設定造成動作不同。官方設定說明請見
+Codex Micro 官方預設方向說明請見
 [Codex Micro 文件](https://learn.chatgpt.com/docs/features/codex-micro)。
 
 ### 功能驗收
@@ -225,8 +216,8 @@ P 對應的 Analog Up 是 Codex Micro 預設 Plan Mode，但仍建議核對其�
 完成設定後可以依序檢查：
 
 1. USB 連接、關閉藍牙時，Enter、Y、N、C、P、R 仍能控制 Codex。
-2. 按 ↑／↓ 時，LCD 選取框會依序在 Agent 1～6 循環，不會隨機跳動。
-3. 按 ←／→ 時，Codex 的 reasoning 強度會降低／提高。
+2. 按 ↑ 會切換 Plan Mode；按 ↓ 會顯示／隱藏側邊欄。
+3. 按 ←／→ 會切換 App 歷史上一頁／下一頁。
 4. Windows「設定 → 系統 → 音效 → 輸入」可看到並選擇
    `Cardputer ADV Microphone`。
 5. 拔除 USB 後，已配對 BLE 時仍可使用 Codex 按鍵控制。
